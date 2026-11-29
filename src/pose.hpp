@@ -74,9 +74,11 @@ struct TrackingSnapshot {
     std::int32_t session_state{};
     bool session_running{};
     TrackedPose head{};
-    TrackedPose left_hand{};
-    TrackedPose right_hand{};
-    // Physical controller grip pose; aim pose remains separate for UI/native aiming.
+    TrackedPose left_hand{};  // OpenXR aim pose
+    TrackedPose right_hand{}; // OpenXR aim pose
+    // Physical handle/palm poses are kept separate from aim poses so wrist
+    // rotation can drive visible hands and weapon grip independently.
+    TrackedPose left_grip{};
     TrackedPose right_grip{};
     std::array<EyeView, 2> eyes{};
     std::array<float, 5> left_finger_curls{};
