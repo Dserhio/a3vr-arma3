@@ -995,7 +995,8 @@ void OpenXrTracker::run_frame() {
                 XrSpaceLocation location{XR_TYPE_SPACE_LOCATION};
                 if (xr_ok(xrLocateSpace(grip_spaces_[index], local_space_,
                         frame_state.predictedDisplayTime, &location))) {
-                    if (index == 1) next.right_grip = convert_pose(location);
+                    (index == 0 ? next.left_grip : next.right_grip) =
+                        convert_pose(location);
                 }
             }
         }
