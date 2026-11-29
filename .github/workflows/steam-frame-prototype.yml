@@ -1,0 +1,69 @@
+name: A3VR Steam Frame prototype build
+
+on:
+  push:
+    branches:
+      - steam-frame-native-prototype
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Compile, test, and package Steam Frame prototype
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure CMake
+        run: cmake -S . -B build-current -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Release
+        run: cmake --build build-current --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build-current -C Release --output-on-failure
+
+      - name: Checkout pinned PBO packer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: 4d4a5852/a3lib.py
+          ref: 0d89b71a0b8453aba02ffd43edb6a6ee4e78b335
+          path: .ci/a3lib
+
+      - name: Package Steam Frame prototype
+        shell: pwsh
+        run: |
+          $arguments = @{
+            Configuration = 'Release'
+            BuildDirectory = 'build-current'
+            A3LibScript = '.ci/a3lib/a3lib.py'
+            OutputDirectory = 'release'
+            PrereleaseLabel = 'steam-frame-prototype-${{ github.run_number }}'
+          }
+          & ./scripts/package-release.ps1 @arguments
+
+      - name: Upload installable prototype
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: A3VR-Steam-Frame-prototype-${{ github.run_number }}
+          path: |
+            release/*.zip
+            release/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload compiled diagnostics
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: A3VR-Steam-Frame-build-${{ github.sha }}
+          path: |
+            build-current/Release/*.dll
+            build-current/Release/*.exe
+            addons/**
+            docs/STEAM_FRAME_PROTOTYPE.md
+          if-no-files-found: error
+          retention-days: 14
