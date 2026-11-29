@@ -8,7 +8,9 @@ The first objective is to validate the Steam Frame OpenXR route independently of
 
 ## What the inherited prototype already contains
 
-The starting point is commit `f20f8e46a95e746411799aa330c5709fe3bcfdeb`. The native tracker already enumerates OpenXR extensions and optionally enables `XR_VALVE_frame_controller_interaction`; suggests `/interaction_profiles/valve/frame_controller_valve`; creates separate aim and grip action spaces for both hands; creates D3D11 OpenXR resources and per-eye swapchains; and exposes tracking through the Arma extension and shared state.
+The starting point is commit `f20f8e46a95e746411799aa330c5709fe3bcfdeb`.
+
+The first gameplay-facing target is the **hand-only MVP** defined in [HAND_ONLY_MVP.md](HAND_ONLY_MVP.md): two independent visible hands, separate aim/grip telemetry, and no full body or IK until the hands pass hardware validation. The native tracker already enumerates OpenXR extensions and optionally enables `XR_VALVE_frame_controller_interaction`; suggests `/interaction_profiles/valve/frame_controller_valve`; creates separate aim and grip action spaces for both hands; creates D3D11 OpenXR resources and per-eye swapchains; and exposes tracking through the Arma extension and shared state.
 
 These are source-code capabilities, not proof of successful Steam Frame operation. The previous grey headset image means the render/presentation path must be diagnosed before gameplay controls are considered working.
 
