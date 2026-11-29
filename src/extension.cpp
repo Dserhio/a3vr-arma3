@@ -87,6 +87,12 @@ std::string pose_as_sqf(const a3vr::TrackingSnapshot& pose) {
     append_vec(stream, a3vr::xr_to_arma_position(
         pose.weapon_target.muzzle_direction));
     stream << ']';
+    // Append new fields after the legacy payload so existing SQF indices
+    // remain stable: #11 is left grip, #12 is right grip.
+    stream << ',';
+    append_pose(stream, pose.left_grip);
+    stream << ',';
+    append_pose(stream, pose.right_grip);
     stream << ']';
     return stream.str();
 }
