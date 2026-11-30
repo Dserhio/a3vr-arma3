@@ -55,7 +55,8 @@ Existing array indices #0 through #10 remain unchanged for compatibility with th
 - The OpenXR tracker already creates separate aim and grip action spaces for both hands.
 - The tracker now stores both physical grip poses in its shared snapshot.
 - The extension appends left and right grip poses as fields #11 and #12, leaving existing fields untouched.
-- Visible hand geometry, live 3D diagnostics, and in-game coordinate calibration are **not implemented yet**.
+- A menu-controlled diagnostic now draws independent left/right grip-position markers and orientation axes from sample fields #11 and #12; the on-screen panel reports aim and grip validity separately.
+- Final 3D hand meshes/proxies, live headset validation, and in-game coordinate calibration are **not implemented/verified yet**.
 - This source change is not proof of Steam Frame tracking. It must compile, pass automated tests, and then be checked on the actual headset and both controllers.
 
 ## Acceptance tests
