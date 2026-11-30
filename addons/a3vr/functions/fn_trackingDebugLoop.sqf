@@ -1,12 +1,12 @@
-/* Menu-controlled tracking panel and temporary controller-pose markers. */
+/* Menu-controlled tracking panel and temporary controller-pose hand wireframes. */
 if (!hasInterface) exitWith {};
 disableSerialization;
 
 private _panel = controlNull;
 private _panelDisplay = displayNull;
 
-// Draw controller grip markers in world space while the diagnostic option is
-// enabled. These are tracking probes, not final hand meshes.
+// Draw simple hand-shaped wireframes from the physical grip poses.
+// These are deliberately diagnostic geometry, not final skinned hand meshes.
 if (!isNil "A3VRHybrid_trackingDebugDrawEH") then {
     removeMissionEventHandler ["Draw3D", A3VRHybrid_trackingDebugDrawEH];
 };
@@ -27,20 +27,18 @@ A3VRHybrid_trackingDebugDrawEH = addMissionEventHandler ["Draw3D", {
     private _headPosition = _head # 2;
     private _origin = eyePos player;
 
-    private _drawGrip = {
+    private _drawHand = {
         params ["_pose", "_label", "_colour", "_right", "_forward", "_up",
             "_headPosition", "_origin"];
-        if (count _pose < 5 || {(_pose # 0) < 1}) exitWith {};
+        if (count _pose < 5 || {(_pose # 0) < 1} ||
+            {(_pose # 1) < 1}) exitWith {};
+
         private _relative = (_pose # 2) vectorDiff _headPosition;
         private _world = _origin
             vectorAdd (_right vectorMultiply (_relative # 0))
             vectorAdd (_forward vectorMultiply (_relative # 1))
             vectorAdd (_up vectorMultiply (_relative # 2));
-        drawIcon3D [
-            "\a3\ui_f\data\map\markers\military\dot_ca.paa",
-            _colour, _world, 0.035, 0.035, 0, _label, 1, 0.035,
-            "RobotoCondensedBold", "center"
-        ];
+
         private _direction = _pose # 3;
         private _handUp = _pose # 4;
         private _directionWorld =
@@ -51,18 +49,89 @@ A3VRHybrid_trackingDebugDrawEH = addMissionEventHandler ["Draw3D", {
             (_right vectorMultiply (_handUp # 0))
             vectorAdd (_forward vectorMultiply (_handUp # 1))
             vectorAdd (_up vectorMultiply (_handUp # 2));
+        private _handRight = vectorNormalized
+            (_directionWorld vectorCrossProduct _upWorld);
+        if (vectorMagnitude _handRight < 0.1) exitWith {};
+
+        // Wrist and palm outline.
+        private _wrist = _world vectorAdd
+            (_directionWorld vectorMultiply -0.055);
+        private _palmBase = _world vectorAdd
+            (_directionWorld vectorMultiply -0.005);
+        private _palmTip = _world vectorAdd
+            (_directionWorld vectorMultiply 0.055);
+        private _halfWidth = 0.038;
+        private _leftEdge = _world vectorAdd
+            (_handRight vectorMultiply (-_halfWidth));
+        private _rightEdge = _world vectorAdd
+            (_handRight vectorMultiply _halfWidth);
+        drawLine3D [_wrist, _palmBase, _colour];
+        drawLine3D [
+            _leftEdge vectorAdd (_directionWorld vectorMultiply -0.005),
+            _leftEdge vectorAdd (_directionWorld vectorMultiply 0.055),
+            _colour
+        ];
+        drawLine3D [
+            _rightEdge vectorAdd (_directionWorld vectorMultiply -0.005),
+            _rightEdge vectorAdd (_directionWorld vectorMultiply 0.055),
+            _colour
+        ];
+        drawLine3D [
+            _leftEdge vectorAdd (_directionWorld vectorMultiply 0.055),
+            _rightEdge vectorAdd (_directionWorld vectorMultiply 0.055),
+            _colour
+        ];
+        drawLine3D [
+            _leftEdge vectorAdd (_directionWorld vectorMultiply -0.005),
+            _rightEdge vectorAdd (_directionWorld vectorMultiply -0.005),
+            _colour
+        ];
+
+        // Four fingers: separated across the palm and extending forward.
+        for "_finger" from 0 to 3 do {
+            private _offset = (_finger - 1.5) * 0.019;
+            private _fingerStart = _palmTip vectorAdd
+                (_handRight vectorMultiply _offset);
+            private _fingerEnd = _fingerStart vectorAdd
+                (_directionWorld vectorMultiply (0.055 - abs _offset * 0.25));
+            private _fingerJoint = _fingerStart vectorAdd
+                (_directionWorld vectorMultiply 0.030);
+            _fingerJoint = _fingerJoint vectorAdd
+                (_handRight vectorMultiply (_offset * 0.10));
+            drawLine3D [_fingerStart, _fingerJoint, _colour];
+            drawLine3D [_fingerJoint, _fingerEnd, _colour];
+        };
+
+        // Thumb angles outward from the palm.
+        private _thumbBase = _palmBase vectorAdd
+            (_handRight vectorMultiply -0.030);
+        private _thumbJoint = _thumbBase
+            vectorAdd (_directionWorld vectorMultiply 0.025)
+            vectorAdd (_handRight vectorMultiply -0.025);
+        private _thumbTip = _thumbJoint
+            vectorAdd (_directionWorld vectorMultiply 0.025)
+            vectorAdd (_handRight vectorMultiply -0.018);
+        drawLine3D [_thumbBase, _thumbJoint, _colour];
+        drawLine3D [_thumbJoint, _thumbTip, _colour];
+
+        drawIcon3D [
+            "\a3\ui_f\data\map\markers\military\dot_ca.paa",
+            _colour, _world, 0.025, 0.025, 0, _label, 1, 0.032,
+            "RobotoCondensedBold", "center"
+        ];
+        // Controller forward and palm-up axes remain visible for orientation checks.
         drawLine3D [_world,
             _world vectorAdd (_directionWorld vectorMultiply 0.12), _colour];
         drawLine3D [_world,
             _world vectorAdd (_upWorld vectorMultiply 0.08), [1, 0.85, 0.2, 1]];
     };
 
-    [_sample param [11, []], "LEFT GRIP",
+    [_sample param [11, []], "LEFT HAND / GRIP",
         [0.2, 0.65, 1, 1], _right, _forward, _up, _headPosition, _origin]
-        call _drawGrip;
-    [_sample param [12, []], "RIGHT GRIP",
+        call _drawHand;
+    [_sample param [12, []], "RIGHT HAND / GRIP",
         [1, 0.35, 0.25, 1], _right, _forward, _up, _headPosition, _origin]
-        call _drawGrip;
+        call _drawHand;
 }];
 
 while {true} do {
