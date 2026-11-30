@@ -1,11 +1,6 @@
-/* Menu-controlled tracking panel. No floating controller geometry is drawn. */
+/* Menu-controlled tracking panel and temporary controller-pose markers. */
 if (!hasInterface) exitWith {};
 disableSerialization;
-
-if (!isNil "A3VRHybrid_trackingDebugDrawEH") then {
-    removeMissionEventHandler ["Draw3D", A3VRHybrid_trackingDebugDrawEH];
-    A3VRHybrid_trackingDebugDrawEH = nil;
-};
 
 private _panel = controlNull;
 private _panelDisplay = displayNull;
